@@ -11,24 +11,42 @@ namespace EventsTask
 {
     internal class WaterHeater
     {
-        public double CurrentTemperature { get; private set; }
-
+        private double CurrentTemperature;
+        public string Location { get; set; }
+        public string TempInFerenidet
+        {
+            get
+            {
+                return ((CurrentTemperature * 9 / 5) + 32).ToString("F1");
+            }
+        }
         public event EventHandler<TemperatureChangedEventArgs> TemperatureChanged;
         public event EventHandler TargetReached;
 
-        public void StartBoiler(double targetTemp)
+        public async Task StartBoilerAsync(double targetTemp)
         {
             Console.WriteLine("Boiler started...");
 
             while (CurrentTemperature < targetTemp)
             {
-                CurrentTemperature += 2;
-                TemperatureChanged?.Invoke(this,new TemperatureChangedEventArgs(CurrentTemperature, DateTime.Now));
-
-                Thread.Sleep(500);
+                await Task.Delay(5000);
+                CurrentTemperature += 1;
+                TemperatureChanged?.Invoke(this, new TemperatureChangedEventArgs(CurrentTemperature));
             }
             TargetReached?.Invoke(this, EventArgs.Empty);
+        }
+        public async Task<double> CalculateHeatingCostAsync()
+        {
+            Random rnd = new Random();
+            int rand = rnd.Next(2, 21);
+            Console.WriteLine("Thinking...");
+            await Task.Delay(3000);
+            return (rand * CurrentTemperature) + 0.18 * (rand * CurrentTemperature);
+        }
 
+        public WaterHeater(string location)
+        {
+            Location = location;
         }
     }
 }

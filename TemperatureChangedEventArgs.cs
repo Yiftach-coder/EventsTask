@@ -11,10 +11,10 @@ namespace EventsTask
         public double CurrentTemperature { get; }
         public DateTime TimeMeasured { get; }
 
-        public TemperatureChangedEventArgs(double temp, DateTime time)
+        public TemperatureChangedEventArgs(double temp)
         {
             CurrentTemperature = temp;
-            TimeMeasured = time;
+            TimeMeasured = DateTime.Now;
         }
     }
 

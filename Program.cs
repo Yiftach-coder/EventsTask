@@ -1,26 +1,59 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace EventsTask
 {
     class Program
     {
-        static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
-            WaterHeater heater = new WaterHeater();
+           
+            List<WaterHeater> waterHeaters = new List<WaterHeater>
+            {
+                new WaterHeater("Home"),
+                new WaterHeater("Office"),
+                new WaterHeater("School")
+            };
+
+            
             DisplayUnit display = new DisplayUnit();
             AlarmSystem alarm = new AlarmSystem();
 
-            heater.TemperatureChanged += display.OnTemperatureChanged;
-            heater.TargetReached += alarm.OnTargetReached;
+            
+            foreach (var heater in waterHeaters)
+            {
+                heater.TargetReached += alarm.OnTargetReached;
+                heater.TemperatureChanged += display.OnTemperatureChanged;
+            }
 
-            heater.StartBoiler(30);
+            
+            Dictionary<Task, WaterHeater> taskMap = new Dictionary<Task, WaterHeater>();
 
-            Console.WriteLine("Done.");
+            foreach (var heater in waterHeaters)
+            {
+                
+                Task t = heater.StartBoilerAsync(20);
+                taskMap[t] = heater;
+            }
+
+            
+            Task firstFinished = await Task.WhenAny(taskMap.Keys);
+            Console.WriteLine($"\nFIRST FINISHED: {taskMap[firstFinished].Location}\n");
+
+            
+            await Task.WhenAll(taskMap.Keys);
+            Console.WriteLine("ALL heaters finished heating.\n");
+
+            
+            Console.WriteLine("Heating costs:");
+            foreach (var heater in waterHeaters)
+            {
+                double cost = await heater.CalculateHeatingCostAsync();
+                Console.WriteLine($"- {heater.Location}: {cost:F2} ₪");
+            }
+
+            Console.WriteLine("\nDone.");
         }
     }
-
 }

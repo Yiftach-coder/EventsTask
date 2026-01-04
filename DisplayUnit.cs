@@ -11,7 +11,11 @@ namespace EventsTask
     {
         public void OnTemperatureChanged(object sender, TemperatureChangedEventArgs e)
         {
-            Console.WriteLine($"[Display] Current Temperature: {e.CurrentTemperature} at {e.TimeMeasured:HH:mm:ss}");
+            WaterHeater heater = sender as WaterHeater;
+            
+            
+            Console.WriteLine($"[Display] Current Temperature: {e.CurrentTemperature} in {heater.Location} at {e.TimeMeasured:HH:mm:ss}");
+           
         }
     }
 
